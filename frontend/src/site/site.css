@@ -23,8 +23,6 @@
 .site .lead{max-width:62ch}
 
 /* top strip + header */
-.static-notice{background:color-mix(in srgb,var(--primary) 13%,var(--surface));border-bottom:1px solid color-mix(in srgb,var(--primary) 35%,var(--border));color:var(--text);font-size:13px;line-height:1.4;text-align:center;padding:6px var(--s4)}
-.static-notice.notice-demo{background:var(--error);color:#fff;font-weight:600}
 .site-header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border)}
 .site-bar{display:flex;align-items:center;gap:var(--s5);min-height:60px}
 .brand-link{text-decoration:none!important;display:inline-flex;align-items:center;flex:none}
@@ -33,7 +31,6 @@
 .site-nav{flex:1;min-width:0}
 .site-nav ul{list-style:none;margin:0;padding:0}
 .site-actions{display:flex;align-items:center;gap:var(--s2);margin-left:auto;flex:none}
-.site-cta{white-space:nowrap}
 .site .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);text-decoration:none;min-height:38px;padding:7px 16px;border-radius:var(--radius-md);font-weight:600;font-size:14.5px;transition:border-color var(--dur-fast),background-color var(--dur-fast);color:var(--text)}
 .site .btn-primary{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
 .site .btn-primary:hover{background:color-mix(in srgb,var(--primary) 88%,#fff);border-color:var(--primary)}
@@ -76,7 +73,7 @@
   .site-nav .nav-list .nav-hint{display:none}
 }
 @media (max-width:760px){.site .search-btn kbd{display:none}}
-@media (max-width:560px){.site .site-cta{display:none}.wrap{padding:0 var(--s4)}}
+@media (max-width:560px){.wrap{padding:0 var(--s4)}}
 
 /* headline basis strip (HeadlineBasis.tsx): one cost basis and one carbon basis on every page */
 .basis-strip{background:var(--surface);border-bottom:1px solid var(--border);font-size:13.5px;line-height:1.45;color:var(--text-2)}
@@ -331,7 +328,7 @@
 @media (max-width:560px){.footer-legal::before{left:var(--s4);right:var(--s4)}}
 
 @media (prefers-reduced-motion:reduce){.site *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-@media print{.site-header,.static-notice,.site-footer{display:none}}
+@media print{.site-header,.site-footer{display:none}}
 
 .two-col>*,.prose,.eq-block{min-width:0;max-width:100%}.eq-block{overflow-x:auto}
 @media (max-width:900px){.two-col{grid-template-columns:minmax(0,1fr)}}

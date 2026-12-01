@@ -2,12 +2,10 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { GITHUB_URL, IS_PAGES, PORTFOLIO_URL } from '../api/url'
 import { useData } from '../data/DataContext'
-import { STATIC_SITE_NOTICE } from '../components/Shell'
 import { CommandPalette } from './CommandPalette'
 import { exportDate } from './data'
 import { REPORT_PDF, downloadUrl } from './downloads'
-import { HeadlineBasis } from './HeadlineBasis'
-import { activeGroup, anchorId, LEGACY_PATHS, NAV_GROUPS, pageActive, platformPath, titleFor } from './routes'
+import { activeGroup, anchorId, LEGACY_PATHS, NAV_GROUPS, pageActive, titleFor } from './routes'
 import { useTheme } from './theme'
 import { ExtLink, Wordmark } from './ui'
 
@@ -46,19 +44,6 @@ function RouteEffects() {
     return () => { window.clearTimeout(timer); stop() }
   }, [pathname, hash])
   return null
-}
-
-function ModeNotice() {
-  const { mode, manifest, phase } = useData()
-  const d = exportDate(manifest?.exported_utc)
-  let text: string
-  let cls = ''
-  if (IS_PAGES) text = `${STATIC_SITE_NOTICE}${d ? ` Results exported ${d}.` : ''}`
-  else if (phase === 'loading') text = 'Resolving data mode...'
-  else if (mode === 'LIVE') text = 'Local build connected to the AmCraX API: LIVE results from the local results store.'
-  else if (mode === 'SNAPSHOT') text = `Local build, API not reachable: showing the exported snapshot${d ? ` of ${d}` : ''}. Live Aspen Plus runs need the local platform.`
-  else { text = 'DEMONSTRATION DATA - neither the API nor a results snapshot is available. Numbers on these pages are placeholders, not results.'; cls = 'notice-demo' }
-  return <div className={`static-notice ${cls}`} role="status">{text}</div>
 }
 
 const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
@@ -106,7 +91,6 @@ export function SiteLayout() {
   return (
     <div className="site">
       <a href="#site-main" className="skip" onClick={(e) => { e.preventDefault(); const m = document.getElementById('site-main'); m?.focus(); m?.scrollIntoView() }}>Skip to content</a>
-      <ModeNotice />
       <header className="site-header">
         <div className="wrap site-bar">
           <Link to="/" className="brand-link" aria-label="AmCraX home"><Wordmark /></Link>
@@ -141,7 +125,6 @@ export function SiteLayout() {
             <button type="button" className="btn search-btn" onClick={() => setPalette(true)} aria-keyshortcuts={isMac() ? 'Meta+K' : 'Control+K'}>
               <span>Search</span><kbd aria-hidden="true">{shortcut}</kbd>
             </button>
-            <Link to={platformPath('/pfd')} className="btn site-cta">Open the platform</Link>
             <button type="button" className="btn icon-btn" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
               {theme === 'dark' ? 'Light' : 'Dark'}
             </button>
@@ -151,7 +134,6 @@ export function SiteLayout() {
           </div>
         </div>
       </header>
-      <HeadlineBasis />
       <CommandPalette open={palette} onClose={() => setPalette(false)} />
       <main id="site-main" tabIndex={-1}>
         <RouteEffects />

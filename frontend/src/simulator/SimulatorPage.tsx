@@ -182,7 +182,6 @@ function Simulator({ d, preset: initialPreset }: { d: SimData; preset: string | 
       <div className="wrap sim-top">
         <div className="sim-title">
           <h1 className="sim-h1">AmCraX process simulator</h1>
-          <p className="sim-lead">Ammonia cracking to hydrogen, solved in your browser from stored Aspen Plus V15 and Python results. Change a control: every number and graph follows.</p>
         </div>
         <div className="sim-toolbar" role="toolbar" aria-label="Simulator actions">
           {/* the scenario selector comes first (own full-width row on a phone); the buttons follow in .sim-actions */}

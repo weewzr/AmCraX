@@ -304,15 +304,17 @@ for (const vp of VIEWPORTS) {
       badge: isPlatform ? document.querySelector('.topbar-right .pill')?.textContent?.trim() : null,
       banner: isPlatform ? document.querySelector('.snapshot-banner')?.textContent?.trim().slice(0, 80) : null,
       noteBar: document.querySelector('.static-notice')?.textContent?.trim() ?? null,
+      siteCta: !isPlatform ? document.querySelector('.site-header .site-cta') !== null : false,
+      basisStrip: document.querySelector('.basis-strip') !== null || document.querySelector('[data-testid="headline-cost"]') !== null || document.querySelector('[data-testid="headline-ci"]') !== null,
+      simLead: document.querySelector('.sim-lead') !== null,
+      h1Text: document.querySelector('h1')?.textContent?.trim() ?? '',
     }), route.startsWith('platform'))
     const isPlat = route.startsWith('platform')
     record(vp.label, `${id}: no horizontal overflow`, info.overflow <= 1, `overflow ${info.overflow}px`)
     record(vp.label, `${id}: renders (main landmark, ${isPlat ? 'h1 present' : 'exactly one h1'})`, info.main && (isPlat ? info.h1 >= 1 : info.h1 === 1), `h1=${info.h1}`)
-    if (isPlat) record(vp.label, `${id}: SNAPSHOT mode badge + static-site banner`, /PUBLISHED RESULTS/.test(info.badge ?? '') && /Published results - static site\. Live Aspen Plus runs need the local platform\./.test(info.banner ?? '') || /Published results - static site\. Live Aspen Plus runs need the local platform\./.test(info.bodyText), `${info.badge} | ${info.banner}`)
-    else record(vp.label, `${id}: header notice says static site`, /Published results - static site\. Live Aspen Plus runs need the local platform\./.test(info.noteBar ?? ''), info.noteBar ?? '')
-    record(vp.label, `${id}: no "undefined"/"NaN"/"[object" text`, !/\bundefined\b|\bNaN\b|\[object /.test(info.bodyText))
-    {
-      // one headline basis on every page: unified reference cost in USD first with SGD in brackets, carbon intensity with its route
+    if (isPlat) {
+      record(vp.label, `${id}: SNAPSHOT mode badge + static-site banner`, /PUBLISHED RESULTS/.test(info.badge ?? '') && /Published results - static site\. Live Aspen Plus runs need the local platform\./.test(info.banner ?? '') || /Published results - static site\. Live Aspen Plus runs need the local platform\./.test(info.bodyText), `${info.badge} | ${info.banner}`)
+      // one headline basis on platform pages: unified reference cost in USD first with SGD in brackets, carbon intensity with its route
       const bl = await snap('research/reference_scenario/baseline.json.json')
       const ci = await snap('research/carbon_pricing/carbon_intensity.json.json')
       const ciC = ci?.routes?.[bl?.scenario]?.ci_kgCO2e_per_kgH2?.central
@@ -321,7 +323,11 @@ for (const vp of VIEWPORTS) {
       record(vp.label, `${id}: headline basis strip from the snapshot (unified USD/kg first, SGD in brackets; carbon intensity with its route)`,
         !!bl && hc.includes(`${loc(bl.lcoh_USD_per_kg, 3)} USD/kg`) && hc.includes(`(${loc(bl.lcoh_SGD_per_kg, 3)} SGD/kg)`) && /unified reference/.test(hc)
         && !!ci && typeof ciC === 'number' && hi.includes(loc(ciC, 2)) && /route/.test(hi), `${hc.replace(/\n/g, ' ').slice(0, 120)} | ${hi.replace(/\n/g, ' ').slice(0, 120)}`)
+    } else {
+      record(vp.label, `${id}: no static-notice banner, Open the platform nav CTA, or headline basis strip`, info.noteBar === null && !info.siteCta && !info.basisStrip, `noteBar=${info.noteBar} | siteCta=${info.siteCta} | basisStrip=${info.basisStrip}`)
+      if (route === '') record(vp.label, `${id}: simulator heading without intro lead`, info.h1Text === 'AmCraX process simulator' && !info.simLead, `h1=${info.h1Text} | simLead=${info.simLead}`)
     }
+    record(vp.label, `${id}: no "undefined"/"NaN"/"[object" text`, !/\bundefined\b|\bNaN\b|\[object /.test(info.bodyText))
     if (route === 'results') record(vp.label, `${id}: charts drawn (${info.charts} cards, ${info.emptyCharts} without data marks)`, info.charts >= 9 && info.emptyCharts === 0)
     if (route.startsWith('hypotheses')) {
       const hy = await page.evaluate(() => ({
@@ -361,11 +367,11 @@ for (const vp of VIEWPORTS) {
     const outv = (k) => page.locator(`[data-out="${k}"]`).first().innerText()
     const sim = await page.evaluate(() => {
       const r = (s) => document.querySelector(s)?.getBoundingClientRect() ?? null
-      return { h1: document.querySelector('h1')?.textContent ?? '', pfd: r('.sim-pfd'), controls: r('.sim-col-controls'), out: r('.sim-kpis'), grid: r('.sim-grid'),
+      return { h1: document.querySelector('h1')?.textContent ?? '', simLeadAbsent: document.querySelector('.sim-lead') === null, pfd: r('.sim-pfd'), controls: r('.sim-col-controls'), out: r('.sim-kpis'), grid: r('.sim-grid'),
         graphs: r('.sim-graphs'), units: document.querySelectorAll('.sim-pfd [data-unit]').length, streams: document.querySelectorAll('.sim-pfd [data-stream]').length,
         badges: document.querySelectorAll('.sim-col-out .sim-badge').length, overflowPfd: (() => { const b = document.querySelector('.sim-pfd-box'); return b ? b.scrollWidth - b.clientWidth : -1 })() }
     })
-    record(vp.label, 'simulator: the site root shows the simulator (h1, diagram, units, streams, labelled outputs)', /process simulator/i.test(sim.h1) && !!sim.pfd && sim.units >= 10 && sim.streams >= 12 && sim.badges >= 10, JSON.stringify({ h1: sim.h1, units: sim.units, streams: sim.streams, badges: sim.badges }))
+    record(vp.label, 'simulator: the site root shows the simulator (h1 without sim-lead, diagram, units, streams, labelled outputs)', sim.h1.trim() === 'AmCraX process simulator' && sim.simLeadAbsent && !!sim.pfd && sim.units >= 10 && sim.streams >= 12 && sim.badges >= 10, JSON.stringify({ h1: sim.h1, simLeadAbsent: sim.simLeadAbsent, units: sim.units, streams: sim.streams, badges: sim.badges }))
     if (vp.w >= 1440) record(vp.label, 'simulator: diagram (whole), controls and live results above the fold; diagram not scrolled sideways', sim.pfd.bottom <= vp.h && sim.controls.top < vp.h - 150 && sim.out.top < vp.h - 150 && sim.overflowPfd <= 1, `pfd ${Math.round(sim.pfd.top)}-${Math.round(sim.pfd.bottom)}, controls ${Math.round(sim.controls.top)}, live results ${Math.round(sim.out.top)}`)
     else record(vp.label, 'simulator: diagram starts above the fold', sim.pfd.top < vp.h - 100, `pfd ${Math.round(sim.pfd.top)}`)
     record(vp.label, 'simulator: graphs sit directly below the diagram block', sim.graphs && sim.graphs.top >= sim.grid.bottom - 1 && sim.graphs.top - sim.grid.bottom < 120, `grid bottom ${Math.round(sim.grid.bottom)}, graphs top ${Math.round(sim.graphs?.top)}`)
